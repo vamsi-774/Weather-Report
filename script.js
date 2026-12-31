@@ -119,19 +119,35 @@ textBoxElem.addEventListener("keydown", (e) => {
     }
 });
 
-// Use Geolocation
+// Use Geolocation with high accuracy
 locBtn.addEventListener("click", () => {
     if (!navigator.geolocation) {
         showStatus("Geolocation is not supported by your browser.", "danger");
         return;
     }
-    showLoading("Detecting your location...");
+
+    showLoading("Detecting your exact location...");
+
     navigator.geolocation.getCurrentPosition(
         (pos) => {
-            const coords = `${pos.coords.latitude},${pos.coords.longitude}`;
+            const { latitude, longitude } = pos.coords;
+            const coords = `${latitude.toFixed(4)},${longitude.toFixed(4)}`;
             getData(coords);
         },
-        () => showStatus("Location access denied. Please search manually.", "warning")
+        (err) => {
+            if (err.code === err.PERMISSION_DENIED) {
+                showStatus("Location access denied. Please allow location permission or search manually.", "warning");
+            } else if (err.code === err.TIMEOUT) {
+                showStatus("Location request timed out. Please try again or search manually.", "warning");
+            } else {
+                showStatus("Unable to detect location. Please search manually.", "warning");
+            }
+        },
+        {
+            enableHighAccuracy: true,
+            timeout: 10000,
+            maximumAge: 0
+        }
     );
 });
 
